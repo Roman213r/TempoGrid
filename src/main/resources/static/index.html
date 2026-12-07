@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>TempoGrid</title>
+    <style>
+        :root { font-family: system-ui, sans-serif; color: #0f172a; background: #f8fafc; }
+        body { margin: 0; padding: 1.5rem; }
+        h1 { margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: #e2e8f0; }
+        .ok { color: #15803d; font-weight: 600; }
+        .lag { color: #b91c1c; font-weight: 600; }
+        .meta { margin-bottom: 1rem; color: #475569; }
+        button { padding: 0.35rem 0.6rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+<h1>TempoGrid — панель</h1>
+<p class="meta" id="meta"></p>
+<table>
+    <thead>
+    <tr>
+        <th>Процес</th>
+        <th>Пріоритет</th>
+        <th>Темп (подій/хв)</th>
+        <th>Ресурс</th>
+        <th>Статус темпу</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+</table>
+<script>
+    async function load() {
+        const res = await fetch('/api/v1/dashboard');
+        const data = await res.json();
+        document.getElementById('meta').textContent =
+            `Пул ресурсів: ${data.totalCapacity} | Ціль: ${data.targetThroughputPerMinute} подій/хв | Вікно: ${data.windowSeconds} с`;
+        const tbody = document.getElementById('rows');
+        tbody.innerHTML = '';
+        for (const p of data.processes) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${p.name}</td>
+                <td>${p.priority}</td>
+                <td>${p.eventsPerMinute}</td>
+                <td>${p.allocatedCapacity}</td>
+                <td class="${p.tempoOk ? 'ok' : 'lag'}">${p.tempoOk ? 'OK' : 'Відставання'}</td>
+                <td><button data-id="${p.id}">+ подія</button></td>`;
+            tbody.appendChild(tr);
+        }
+        tbody.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                await fetch('/api/v1/processes/' + btn.dataset.id + '/events', { method: 'POST' });
+                load();
+            });
+        });
+    }
+    load();
+    setInterval(load, 5000);
+</script>
+</body>
+</html>
