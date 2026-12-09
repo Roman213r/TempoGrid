@@ -1,4 +1,5 @@
-import { FormEvent, useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { createProcess, fetchDashboard, recordEvent } from './api/tempogrid'
 import type { DashboardResponse } from './types'
 import './App.css'
