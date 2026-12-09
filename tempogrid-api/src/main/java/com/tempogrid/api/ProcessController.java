@@ -3,6 +3,7 @@ package com.tempogrid.api;
 import com.tempogrid.api.dto.CreateProcessRequest;
 import com.tempogrid.api.dto.DashboardResponse;
 import com.tempogrid.api.dto.ProcessView;
+import com.tempogrid.api.dto.UpdateProcessStatusRequest;
 import com.tempogrid.config.TempoGridProperties;
 import com.tempogrid.domain.BusinessProcess;
 import com.tempogrid.service.ProcessRegistry;
@@ -10,6 +11,7 @@ import com.tempogrid.service.TempoGridFacade;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -47,6 +49,13 @@ public class ProcessController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public ProcessView recordEvent(@PathVariable String id) {
         return facade.recordEvent(id);
+    }
+
+    @PatchMapping("/processes/{id}/status")
+    public ProcessView updateStatus(
+            @PathVariable String id,
+            @Valid @RequestBody UpdateProcessStatusRequest request) {
+        return facade.updateStatus(id, request.status());
     }
 
     @GetMapping("/health/app")

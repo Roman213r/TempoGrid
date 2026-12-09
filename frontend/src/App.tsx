@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { createProcess, fetchDashboard, recordEvent } from './api/tempogrid'
+import { createProcess, fetchDashboard, recordEvent, setProcessStatus } from './api/tempogrid'
 import type { DashboardResponse } from './types'
 import './App.css'
 
@@ -51,11 +51,31 @@ function App() {
     }
   }
 
+  async function onTogglePause(id: string, status: string) {
+    try {
+      const next = status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'
+      await setProcessStatus(id, next)
+      await load()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Помилка статусу')
+    }
+  }
+
+  const capacity = data?.totalCapacity ?? 100
+
   return (
     <div className="app">
       <header>
-        <h1>TempoGrid</h1>
-        <p>Контроль темпу процесів і розподіл ресурсів (React + Spring API + Allocator MS)</p>
+        <div className="header-row">
+          <h1>TempoGrid</h1>
+          {data && <span className="version">v{data.productVersion}</span>}
+        </div>
+        <p>Контроль темпу процесів і розподіл ресурсів</p>
+        {data && (
+          <p className={`allocator ${data.allocatorOnline ? 'up' : 'down'}`}>
+            Allocator: {data.allocatorOnline ? 'online' : 'offline'}
+          </p>
+        )}
       </header>
 
       {error && <p className="error">{error}</p>}
@@ -92,25 +112,37 @@ function App() {
           <tr>
             <th>Процес</th>
             <th>Пріоритет</th>
-            <th>Темп (подій/хв)</th>
+            <th>Темп</th>
             <th>Ресурс</th>
-            <th>Статус</th>
-            <th />
+            <th>Частка пулу</th>
+            <th>Темп / стан</th>
+            <th>Дії</th>
           </tr>
         </thead>
         <tbody>
           {data?.processes.map((p) => (
-            <tr key={p.id}>
+            <tr key={p.id} className={p.status !== 'ACTIVE' ? 'paused' : ''}>
               <td>{p.name}</td>
               <td>{p.priority}</td>
               <td>{p.eventsPerMinute}</td>
               <td>{p.allocatedCapacity}</td>
-              <td className={p.tempoOk ? 'ok' : 'lag'}>
-                {p.tempoOk ? 'OK' : 'Відставання'}
-              </td>
               <td>
-                <button type="button" onClick={() => void onEvent(p.id)}>
+                <div className="bar-track">
+                  <div
+                    className="bar-fill"
+                    style={{ width: `${Math.min(100, (p.allocatedCapacity / capacity) * 100)}%` }}
+                  />
+                </div>
+              </td>
+              <td className={p.tempoOk ? 'ok' : 'lag'}>
+                {p.status} · {p.tempoOk ? 'OK' : 'Відставання'}
+              </td>
+              <td className="actions">
+                <button type="button" onClick={() => void onEvent(p.id)} disabled={p.status !== 'ACTIVE'}>
                   + подія
+                </button>
+                <button type="button" onClick={() => void onTogglePause(p.id, p.status)}>
+                  {p.status === 'ACTIVE' ? 'Пауза' : 'Увімкнути'}
                 </button>
               </td>
             </tr>

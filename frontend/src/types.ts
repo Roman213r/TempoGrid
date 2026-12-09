@@ -12,6 +12,8 @@ export interface ProcessView {
 }
 
 export interface DashboardResponse {
+  productVersion: string
+  allocatorOnline: boolean
   totalCapacity: number
   targetThroughputPerMinute: number
   windowSeconds: number

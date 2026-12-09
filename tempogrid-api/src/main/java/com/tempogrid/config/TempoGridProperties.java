@@ -5,8 +5,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties(prefix = "tempogrid")
 public class TempoGridProperties {
 
+    private String productVersion = "0.2.0"; // tempogrid.product-version in yaml
     private final Resources resources = new Resources();
     private final Tempo tempo = new Tempo();
+
+    public String getProductVersion() {
+        return productVersion;
+    }
+
+    public void setProductVersion(String productVersion) {
+        this.productVersion = productVersion;
+    }
 
     public Resources getResources() {
         return resources;

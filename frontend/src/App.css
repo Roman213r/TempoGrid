@@ -6,8 +6,36 @@
   color: #0f172a;
 }
 
+.header-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
 header h1 {
   margin: 0 0 0.25rem;
+}
+
+.version {
+  font-size: 0.85rem;
+  color: #64748b;
+  background: #e2e8f0;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+}
+
+.allocator {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.allocator.up {
+  color: #15803d;
+}
+
+.allocator.down {
+  color: #b91c1c;
 }
 
 header p {
@@ -85,4 +113,27 @@ th {
 .lag {
   color: #b91c1c;
   font-weight: 600;
+}
+
+.bar-track {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 80px;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #3b82f6, #6366f1);
+}
+
+tr.paused td {
+  opacity: 0.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }

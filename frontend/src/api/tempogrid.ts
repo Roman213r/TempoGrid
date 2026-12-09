@@ -1,4 +1,4 @@
-import type { DashboardResponse } from '../types'
+import type { DashboardResponse, ProcessStatus } from '../types'
 
 const API = import.meta.env.VITE_API_URL ?? ''
 
@@ -26,5 +26,17 @@ export async function recordEvent(processId: string): Promise<void> {
   const res = await fetch(`${API}/api/v1/processes/${processId}/events`, { method: 'POST' })
   if (!res.ok) {
     throw new Error(`Event: ${res.status}`)
+  }
+}
+
+export async function setProcessStatus(processId: string, status: ProcessStatus): Promise<void> {
+  const res = await fetch(`${API}/api/v1/processes/${processId}/status`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string }
+    throw new Error(body.error ?? `Status: ${res.status}`)
   }
 }

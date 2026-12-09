@@ -1,10 +1,14 @@
 # TempoGrid
 
-**TempoGrid** — контроль **темпу бізнес-процесів** і **розподілу ресурсів** у форматі **Fullstack + мікросервіси + Java** (типовий стек для enterprise / МБ на ринку праці).
+**Java microservices platform for business-process tempo control, weighted resource allocation, React dashboard, and Prometheus metrics.**
 
-Репозиторій: [github.com/Roman213r/TempoGrid](https://github.com/Roman213r/TempoGrid)
+Контроль темпу бізнес-процесів і розподіл обмежених ресурсів (Fullstack + мікросервіси). Версія продукту: **0.2.0** — див. [Releases](https://github.com/Roman213r/TempoGrid/releases) та [CHANGELOG.md](CHANGELOG.md).
 
-## Архітектура (v0.2)
+## Technologies
+
+`java` · `spring-boot` · `microservices` · `react` · `typescript` · `vite` · `docker` · `prometheus` · `micrometer` · `maven` · `rest-api` · `fullstack` · `backend`
+
+## Архітектура
 
 ```text
 [ React :5173 ] ----proxy /api----> [ tempogrid-api :8080 ]
@@ -19,62 +23,37 @@
 
 | Модуль | Порт | Роль |
 |--------|------|------|
-| `frontend/` | 5173 | React + TypeScript (Vite), dashboard |
-| `tempogrid-api/` | 8080 | REST, метрики, темп, оркестрація |
-| `tempogrid-allocator/` | 8081 | Мікросервіс розподілу ресурсів |
+| `frontend/` | 5173 | React + TypeScript (Vite) |
+| `tempogrid-api/` | 8080 | REST, метрики, темп |
+| `tempogrid-allocator/` | 8081 | Розподіл ресурсів за пріоритетом |
 
-Кореневий `pom.xml` — **Maven multi-module** parent (`tempogrid-parent`).
-
-## Запуск локально
-
-**1. Allocator** (перший термінал)
+## Запуск
 
 ```powershell
-.\scripts\run-allocator.ps1
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"
+.\scripts\run-allocator.ps1   # термінал 1
+.\scripts\run-api.ps1         # термінал 2
+cd frontend; npm install; npm run dev   # термінал 3
 ```
 
-**2. API** (другий термінал)
+- UI: http://localhost:5173  
+- Prometheus: http://localhost:8080/actuator/prometheus  
 
-```powershell
-.\scripts\run-api.ps1
-```
+## API (v0.2)
 
-**3. Frontend** (третій термінал; для backend спочатку `$env:JAVA_HOME = "C:\Program Files\Java\jdk-17"`)
+| Метод | Шлях | Опис |
+|-------|------|------|
+| GET | `/api/v1/dashboard` | Версія, статус allocator, процеси |
+| POST | `/api/v1/processes` | Новий процес |
+| POST | `/api/v1/processes/{id}/events` | Подія (темп) |
+| PATCH | `/api/v1/processes/{id}/status` | `ACTIVE` / `PAUSED` / `DEGRADED` |
+| POST | `/api/v1/allocate` | Allocator MS |
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
+## Версіонування
 
-Відкрийте http://localhost:5173 — UI ходить на API через Vite proxy.
-
-Статична панель (legacy): http://localhost:8080/
-
-## Docker (опційно)
-
-```powershell
-docker compose up --build
-```
-
-Змінна `TEMPOGRID_ALLOCATOR_BASE_URL=http://allocator:8081` для API в compose.
-
-## API
-
-- `GET /api/v1/dashboard` — процеси, темп, allocation
-- `POST /api/v1/processes` — `{"name":"...", "priority":1-10}`
-- `POST /api/v1/processes/{id}/events` — зафіксувати подію
-- Allocator: `POST /api/v1/allocate` — `{ totalCapacity, processes[] }`
-
-Prometheus: http://localhost:8080/actuator/prometheus
-
-## Roadmap
-
-- [x] Мікросервіс `tempogrid-allocator`
-- [x] React frontend
-- [ ] Kafka + metrics collector
-- [ ] Grafana dashboards
-- [ ] Kubernetes / HPA
+- SemVer у файлі [VERSION](VERSION)
+- Історія змін: [CHANGELOG.md](CHANGELOG.md)
+- Git-теги та GitHub Releases: `v0.1.0`, `v0.2.0`
 
 ## Ліцензія
 

@@ -4,6 +4,7 @@ import com.tempogrid.api.dto.DashboardResponse;
 import com.tempogrid.api.dto.ProcessView;
 import com.tempogrid.config.TempoGridProperties;
 import com.tempogrid.domain.BusinessProcess;
+import com.tempogrid.domain.ProcessStatus;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -18,32 +19,43 @@ public class TempoGridFacade {
     private final TempoTracker tempoTracker;
     private final TempoGridProperties properties;
     private final TempoMetricsBinder metricsBinder;
+    private final AllocatorHealthProbe allocatorHealthProbe;
 
     public TempoGridFacade(
             ProcessRegistry registry,
             ResourceAllocationClient allocator,
             TempoTracker tempoTracker,
             TempoGridProperties properties,
-            TempoMetricsBinder metricsBinder) {
+            TempoMetricsBinder metricsBinder,
+            AllocatorHealthProbe allocatorHealthProbe) {
         this.registry = registry;
         this.allocator = allocator;
         this.tempoTracker = tempoTracker;
         this.properties = properties;
         this.metricsBinder = metricsBinder;
+        this.allocatorHealthProbe = allocatorHealthProbe;
     }
 
     public DashboardResponse dashboard() {
         List<BusinessProcess> processes = registry.list();
-        Map<String, Double> allocation = allocator.allocate(
-                properties.getResources().getTotalCapacity(),
-                processes);
+        boolean allocatorOnline = allocatorHealthProbe.isOnline();
+        Map<String, Double> allocation = allocatorOnline
+                ? allocator.allocate(properties.getResources().getTotalCapacity(), processes)
+                : Map.of();
         List<ProcessView> views = processes.stream().map(p -> toView(p, allocation)).toList();
         return new DashboardResponse(
+                properties.getProductVersion(),
+                allocatorOnline,
                 properties.getResources().getTotalCapacity(),
                 properties.getTempo().getTargetThroughputPerMinute(),
                 properties.getTempo().getWindowSeconds(),
                 allocation,
                 views);
+    }
+
+    public ProcessView updateStatus(String processId, ProcessStatus status) {
+        BusinessProcess process = registry.update(processId, null, null, status);
+        return toView(process);
     }
 
     public ProcessView recordEvent(String processId) {
