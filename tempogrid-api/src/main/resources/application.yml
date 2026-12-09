@@ -1,0 +1,27 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: tempogrid-api
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+tempogrid:
+  allocator:
+    base-url: http://localhost:8081
+  resources:
+    total-capacity: 100
+  tempo:
+    target-throughput-per-minute: 60
+    window-seconds: 60

@@ -1,0 +1,17 @@
+services:
+  allocator:
+    build:
+      context: .
+      dockerfile: Dockerfile.allocator
+    ports:
+      - "8081:8081"
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8080:8080"
+    environment:
+      TEMPOGRID_ALLOCATOR_BASE_URL: http://allocator:8081
+    depends_on:
+      - allocator

@@ -1,0 +1,13 @@
+FROM eclipse-temurin:17-jdk-alpine AS build
+WORKDIR /app
+COPY mvnw mvnw.cmd pom.xml ./
+COPY .mvn .mvn
+COPY tempogrid-allocator tempogrid-allocator
+COPY tempogrid-api/pom.xml tempogrid-api/pom.xml
+RUN chmod +x mvnw && ./mvnw -q -pl tempogrid-allocator -am package -DskipTests
+
+FROM eclipse-temurin:17-jre-alpine
+WORKDIR /app
+COPY --from=build /app/tempogrid-allocator/target/tempogrid-allocator-*.jar app.jar
+EXPOSE 8081
+ENTRYPOINT ["java", "-jar", "app.jar"]

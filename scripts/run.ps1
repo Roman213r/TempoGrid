@@ -16,4 +16,5 @@ if (-not $env:JAVA_HOME) {
     exit 1
 }
 Set-Location $PSScriptRoot\..
-.\mvnw.cmd spring-boot:run
+Write-Host "Спочатку allocator (8081), потім API (8080). Див. run-allocator.ps1 та run-api.ps1"
+.\mvnw.cmd -pl tempogrid-api spring-boot:run
